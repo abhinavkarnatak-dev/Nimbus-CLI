@@ -219,3 +219,5 @@ const app = render(
 
 await app.waitUntilExit();
 sessionStore?.close();
+// Open connections or input could keep Node alive; everything is saved
+process.exit(0);

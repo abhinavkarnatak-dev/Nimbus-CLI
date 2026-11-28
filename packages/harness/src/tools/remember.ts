@@ -18,10 +18,12 @@ export const rememberTool = defineTool({
   name: "remember",
   description: `Save a short fact to remember in future conversations with this user. Saved facts are
 loaded at the start of every new session.
-Use it when the user asks you to remember something, or states a lasting preference or
-fact that will matter again: how they like answers, tools they use, how they test, or a
-project convention. Do not use it for one-off details of the current task, things already
-in AGENTS.md, or anything secret (passwords, keys, tokens).
+Always use it when the user asks you to remember something, even a small detail, unless
+it is secret. Also use it on your own when the user states a lasting preference or fact
+that will matter again: how they like answers, tools they use, how they test, or a
+project convention. On your own, do not save one-off details of the current task or
+things already in AGENTS.md. Never save anything secret (passwords, keys, tokens).
+Only tell the user something is saved after this tool says so.
 - fact: one short sentence that makes sense later without this conversation, for example
   "The user tests everything with node --test".
 - scope: "user" for facts about the user that apply in every project, "project" for facts
