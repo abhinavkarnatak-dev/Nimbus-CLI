@@ -116,13 +116,33 @@ export async function resolveReadable(
     if (dirs.length === 0) throw error;
     const full = resolve(await realpath(cwd), expandHome(path));
     const real = await realpath(full).catch(() => null);
-    if (!real) throw error;
+    if (!real) {
+      // An allowed outside path that does not exist: say so plainly
+      for (const dir of dirs) {
+        const root = (await realpath(dir).catch(() => null)) ?? resolve(dir);
+        if (isInside(root, full) || isInside(resolve(dir), full)) {
+          throw new Error(await missingPathMessage(path, full), { cause: error });
+        }
+      }
+      throw error;
+    }
     for (const dir of dirs) {
       const root = await realpath(dir).catch(() => null);
       if (root && isInside(root, real)) return { root, path: real };
     }
     throw error;
   }
+}
+
+// Seen by the model: the path is wrong, not blocked
+async function missingPathMessage(path: string, full: string): Promise<string> {
+  let closest = dirname(full);
+  while (!(await stat(closest).catch(() => null))?.isDirectory()) {
+    const parent = dirname(closest);
+    if (parent === closest) break;
+    closest = parent;
+  }
+  return `${path} does not exist. The closest folder that exists is ${closest}. List it to find the right name.`;
 }
 
 // Folders outside cwd that read_file and grep may read

@@ -136,4 +136,31 @@ describe("reading outside the working folder", () => {
     expect(found.output).toContain(`${basename(other)}/notes/plan.md`);
     expect(found.output).not.toContain(".env");
   });
+
+  it("says a mistyped outside path does not exist, and names the closest real folder", async () => {
+    const { cwd, other } = await setup();
+    const wrong = join(other, "note s", "plan.md");
+    const base = {
+      cwd,
+      signal: new AbortController().signal,
+      files: new (await import("../tools/file-state.js")).FileTracker(),
+    };
+    const folder = await readFileTool.askFirst!(
+      JSON.stringify({ path: wrong, offset: null, limit: null }),
+      base,
+    );
+    expect(folder).toBeTruthy();
+    const result = await readFileTool.execute(
+      JSON.stringify({ path: wrong, offset: null, limit: null }),
+      { ...base, approvedDir: folder! },
+    );
+    expect(result.output).toContain(`${wrong} does not exist.`);
+    expect(result.output).toContain("List it to find the right name.");
+    expect(result.output).toContain(`The closest folder that exists is ${other}.`);
+    const listed = await globTool.execute(
+      JSON.stringify({ pattern: "*", path: join(other, "nope") }),
+      { ...base, approvedDir: join(other, "nope") },
+    );
+    expect(listed.output).toContain("does not exist");
+  });
 });
